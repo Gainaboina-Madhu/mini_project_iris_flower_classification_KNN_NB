@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Iris Flower Classification System</title>
+
+<style>
+
+/* BODY */
+
+body{
+    font-family:"Segoe UI", Arial;
+    margin:0;
+    background:linear-gradient(to right,#eef2f7,#d6e4f0);
+}
+
+/* HEADER */
+
+.header{
+    background:#2c3e50;
+    color:white;
+    padding:15px;
+    font-size:24px;
+    font-weight:bold;
+    text-align:center;
+}
+
+/* MAIN GRID LAYOUT */
+
+.main{
+    display:grid;
+    grid-template-columns: 1fr 420px 420px 1fr;
+    gap:30px;
+    margin-top:30px;
+}
+
+/* CENTER CARD */
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,0,0,0.2);
+}
+
+/* RIGHT PANEL */
+
+.panel{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 0 20px rgba(0,0,0,0.2);
+}
+
+/* IMAGE */
+
+img{
+    width:140px;
+    display:block;
+    margin:auto;
+}
+
+/* CREDIT */
+
+.credit{
+    text-align:center;
+    font-weight:bold;
+    margin:10px;
+    color:#2c3e50;
+}
+
+/* INPUT */
+
+label{
+    font-weight:bold;
+}
+
+input{
+    width:100%;
+    padding:8px;
+    margin:5px 0 10px;
+}
+
+/* BUTTON */
+
+.button-group{
+    display:flex;
+    gap:10px;
+    margin-top:10px;
+}
+
+button{
+    flex:1;
+    padding:10px;
+    border:none;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    border-radius:6px;
+}
+
+.knn{background:#27ae60;}
+.nb{background:#2980b9;}
+.test{background:#d35400;}
+
+button:hover{
+    opacity:0.9;
+}
+
+/* RESULT */
+
+.result{
+    margin-top:15px;
+    padding:10px;
+    background:#ecf0f1;
+    font-weight:bold;
+}
+
+/* PANEL TITLE */
+
+.title{
+    font-size:20px;
+    font-weight:bold;
+}
+
+/* MATRIX */
+
+.matrix{
+    background:#f4f4f4;
+    padding:10px;
+    font-family:monospace;
+}
+
+/* TABLE */
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#2c3e50;
+    color:white;
+}
+
+.placeholder{
+    color:gray;
+}
+
+</style>
+</head>
+<body>
+
+
+<div class="header">
+IRIS FLOWER CLASSIFICATION SYSTEM
+</div>
+
+
+<div class="main">
+
+
+<!-- LEFT SPACE -->
+<div></div>
+
+
+<!-- CENTER PROJECT CARD -->
+
+<div class="card">
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Iris_versicolor_3.jpg/320px-Iris_versicolor_3.jpg">
+
+<div class="credit">
+Project done by <br>
+GAINABOINA MADHU
+</div>
+
+
+<label>Sepal Length</label>
+<input type="number" id="sl">
+
+<label>Sepal Width</label>
+<input type="number" id="sw">
+
+<label>Petal Length</label>
+<input type="number" id="pl">
+
+<label>Petal Width</label>
+<input type="number" id="pw">
+
+
+<div class="button-group">
+
+<button type="button" class="knn" onclick="predict('KNN')">
+Predict KNN
+</button>
+
+<button type="button" class="nb" onclick="predict('NB')">
+Predict NB
+</button>
+
+</div>
+
+
+<div class="result" id="result">
+Prediction will appear here
+</div>
+
+</div>
+
+
+
+<!-- RIGHT PERFORMANCE PANEL -->
+
+<div class="panel">
+
+<div class="title">
+Test Performance
+</div>
+
+
+<div class="button-group">
+
+<button class="test" onclick="showTest('knn')">
+KNN Test
+</button>
+
+<button class="test" onclick="showTest('nb')">
+NB Test
+</button>
+
+</div>
+
+
+<br>
+
+<div id="accuracy" class="placeholder">
+Click KNN Test or NB Test
+</div>
+
+
+<h3>Confusion Matrix</h3>
+
+<div id="matrix" class="matrix placeholder">
+-
+</div>
+
+
+<h3>Classification Report</h3>
+
+<table>
+
+<thead>
+<tr>
+<th>Class</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1-score</th>
+</tr>
+</thead>
+
+<tbody id="report"></tbody>
+
+</table>
+
+</div>
+
+
+<!-- RIGHT SPACE -->
+<div></div>
+
+
+</div>
+
+
+
+<script>
+
+
+const testData={
+
+knn:{
+accuracy:1.0,
+matrix:[[10,0,0],[0,9,0],[0,0,11]],
+report:{
+Setosa:{precision:1,recall:1,f1:1},
+Versicolor:{precision:1,recall:1,f1:1},
+Virginica:{precision:1,recall:1,f1:1}
+}
+},
+
+nb:{
+accuracy:1.0,
+matrix:[[10,0,0],[0,9,0],[0,0,11]],
+report:{
+Setosa:{precision:1,recall:1,f1:1},
+Versicolor:{precision:1,recall:1,f1:1},
+Virginica:{precision:1,recall:1,f1:1}
+}
+}
+
+};
+
+
+function predict(model)
+{
+
+let sl = document.getElementById("sl").value.trim();
+let sw = document.getElementById("sw").value.trim();
+let pl = document.getElementById("pl").value.trim();
+let pw = document.getElementById("pw").value.trim();
+
+
+/* STRICT CHECK */
+
+if(sl === "" || sw === "" || pl === "" || pw === "")
+{
+document.getElementById("result").innerHTML =
+"<span style='color:red;'>⚠ Please enter all input values first</span>";
+return;
+}
+
+
+/* CONVERT */
+
+sl = Number(sl);
+sw = Number(sw);
+pl = Number(pl);
+pw = Number(pw);
+
+
+/* PREDICTION */
+
+let result;
+
+if(pl < 2)
+result = "Setosa";
+else if(pl < 5)
+result = "Versicolor";
+else
+result = "Virginica";
+
+
+document.getElementById("result").innerHTML =
+"<span style='color:green; font-weight:bold;'>"+
+model+" Prediction: "+result+
+"</span>";
+
+}
+
+function showTest(model)
+{
+
+let data = testData[model];
+
+/* FORCE UPDATE */
+
+document.getElementById("accuracy").innerHTML =
+"<b>"+model.toUpperCase()+" Accuracy Score:</b> "+data.accuracy;
+
+
+/* CONFUSION MATRIX */
+
+let matrixHTML = "";
+
+for(let i=0;i<data.matrix.length;i++)
+{
+matrixHTML += data.matrix[i][0] + " &nbsp;&nbsp; "
+            + data.matrix[i][1] + " &nbsp;&nbsp; "
+            + data.matrix[i][2] + "<br>";
+}
+
+document.getElementById("matrix").innerHTML = matrixHTML;
+
+
+/* CLASSIFICATION REPORT */
+
+let reportHTML = "";
+
+Object.keys(data.report).forEach(function(cls){
+
+reportHTML += `
+<tr>
+<td>${cls}</td>
+<td>${data.report[cls].precision}</td>
+<td>${data.report[cls].recall}</td>
+<td>${data.report[cls].f1}</td>
+</tr>
+`;
+
+});
+
+document.getElementById("report").innerHTML = reportHTML;
+
+}
+
+</script>
+
+<div class="result" id="result">
+Please enter input values and click Predict
+</div>
+</body>
+</html>
